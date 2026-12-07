@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests;
+
+use App\Exceptions\NilaiTidakValidException;
+use App\Exceptions\SaldoTidakCukupException;
+use App\Rekening;
+use App\Siswa;
+use PHPUnit\Framework\TestCase;
+
+final class Pertemuan9Test extends TestCase
+{
+    // Skenario Berhasil 1: setNilai dalam rentang 0-100 tersimpan dengan benar
+    public function testSetNilaiValidBerhasil(): void
+    {
+        $siswa = new Siswa('Valentina Febyola Kurniawaty', 80);
+        $siswa->setNilai(95);
+
+        $this->assertSame(95, $siswa->getNilai());
+    }
+
+    // Skenario Berhasil 2: tarik(40000) dari saldo 100000 menyisakan 60000
+    public function testTarikSebagianSaldoBerhasil(): void
+    {
+        $rekening = new Rekening(100000.0);
+        $sisa = $rekening->tarik(40000.0);
+
+        $this->assertSame(60000.0, $sisa);
+        $this->assertSame(60000.0, $rekening->getSaldo());
+    }
+
+    // Skenario Berhasil 3: inisialisasi saldo awal Rekening sesuai
+    public function testSaldoAwalRekeningSesuai(): void
+    {
+        $rekening = new Rekening(100000.0);
+
+        $this->assertSame(100000.0, $rekening->getSaldo());
+    }
+
+    // Skenario Gagal/Exception 1: setNilai(150) melempar NilaiTidakValidException
+    public function testSetNilaiDiLuarBatasMelemparException(): void
+    {
+        $siswa = new Siswa('Valentina Febyola Kurniawaty', 80);
+
+        $this->expectException(NilaiTidakValidException::class);
+        $siswa->setNilai(150);
+    }
+
+    // Skenario Gagal/Exception 2: tarik melebihi saldo melempar SaldoTidakCukupException
+    public function testTarikMelebihiSaldoMelemparException(): void
+    {
+        $rekening = new Rekening(100000.0);
+
+        $this->expectException(SaldoTidakCukupException::class);
+        $rekening->tarik(150000.0);
+    }
+}
